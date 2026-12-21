@@ -27,6 +27,9 @@ icon-cli white --dry-run    # list the shortcuts that would change
 icon-cli white              # apply the set
 ```
 
+Installed new programs since? Run `icon-cli` without arguments. It creates the missing
+icons in the set you applied last, with the options that set was built with, and applies it.
+
 Sets live in an `Icons` folder on your desktop, or wherever `ICON_CLI_ROOT`
 points. A set named after a color picks it up from its own name - `white`,
 `black`, `blue`, `teal`, `crimson`, any CSS color name. Anything else needs
@@ -112,6 +115,7 @@ Windows has no setting to theme desktop icons. Doing it by hand means exporting 
 ## Commands
 
 ```
+icon-cli                         add icons for new shortcuts to the last applied set and apply it
 icon-cli <set-name>              apply the set's .ico files to matching desktop shortcuts
 icon-cli <set-name> --dry-run    report what that would change, without writing anything
 icon-cli <set-name> --only <n>   restrict the run to shortcuts whose name contains <n>
