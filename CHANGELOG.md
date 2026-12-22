@@ -7,6 +7,14 @@ All notable changes to icon-cli. The format follows
 The release workflow publishes the section matching the pushed tag as the GitHub
 release notes, so every tag needs a section here first.
 
+## [Unreleased]
+
+### Added
+
+- `icon-cli` without arguments repeats the last applied set: it creates icons for new
+  shortcuts with the options the set was built with, then applies the set. Without a
+  last set it still prints the usage.
+
 ## [0.1.1] - 2026-11-10
 
 ### Changed

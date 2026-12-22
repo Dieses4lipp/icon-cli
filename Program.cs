@@ -11,6 +11,7 @@ internal static class Program
 
     private static readonly string[] SourceImageExtensions = { "*.png", "*.jpg", "*.jpeg", "*.bmp" };
     private static readonly int[] IcoSizes = { 16, 20, 24, 32, 40, 48, 64, 96, 128, 256 };
+    private static readonly SetMemory Memory = new(IconsRoot);
     private static readonly string OriginalsFolderName = "_originals";
     private static readonly string DefaultMode = "shade";
     private static readonly double DefaultFloorRatio = IconShader.DefaultFloorRatio;
@@ -54,6 +55,11 @@ internal static class Program
 
     private static int Routing(string[] args)
     {
+        if (args.Length == 0 && Memory.LastSet is { } lastSet)
+        {
+            return RunRepeat(lastSet);
+        }
+
         if (args.Length == 0 || args[0] is "-h" or "--help" or "/?")
         {
             PrintUsage();
@@ -71,6 +77,22 @@ internal static class Program
         }
 
         return RunApply(args);
+    }
+
+    /// <summary>Adds icons for shortcuts the set does not cover yet, then applies the set.</summary>
+    private static int RunRepeat(string setName)
+    {
+        Console.WriteLine($"Repeating last set '{setName}', use --help for the commands\n");
+
+        if (Directory.Exists(Path.Combine(IconsRoot, setName)))
+        {
+            var extracted = RunExtract(["extract", setName, .. Memory.ExtractOptions(setName)]);
+            if (extracted != 0) return extracted;
+
+            Console.WriteLine();
+        }
+
+        return RunApply([setName]);
     }
 
     private static int RunApply(string[] args)
@@ -184,7 +206,11 @@ internal static class Program
             Marshal.ReleaseComObject(shell);
         }
 
-        if (!dryRun) RefreshDesktop();
+        if (!dryRun)
+        {
+            RefreshDesktop();
+            if (only is null) Memory.RememberSet(setName);
+        }
 
         Console.WriteLine();
         Console.WriteLine("Summary:");
@@ -214,6 +240,9 @@ internal static class Program
         Console.WriteLine("       icon-cli extract <set-name> [--only <name>] [--force] [--refresh]");
         Console.WriteLine("                                   [--color #RRGGBB] [--mode shade|ink|silhouette]");
         Console.WriteLine("                                   [--floor #RRGGBB] [--curve <n>] [--cut <pct>] [--spread]");
+        Console.WriteLine();
+        Console.WriteLine("Without arguments, adds icons for new shortcuts to the last applied set and");
+        Console.WriteLine("applies it again, with the extract options the set was built with.");
         Console.WriteLine();
         Console.WriteLine("Applies the .ico files found in <icons-root>\\<set-name> to matching");
         Console.WriteLine("desktop shortcuts (.lnk and .url).");
@@ -527,6 +556,8 @@ internal static class Program
         Console.WriteLine("Summary:");
         Console.WriteLine($"  Created: {created}");
         Console.WriteLine($"  Skipped: {skipped}");
+
+        Memory.RememberExtract(setName, args);
 
         return 0;
     }
